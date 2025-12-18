@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Track n' Clean | Admin Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5eee4;
+      --bg-elevated: #fff9f2;
+      --accent: #ea580c;
+      --accent-green: #15803d;
+      --accent-red: #dc2626;
+      --text: #1f2933;
+      --muted: #6b7280;
+      --border-subtle: rgba(148,120,92,0.5);
+      --radius-xl: 1.75rem;
+      --radius-lg: 1.1rem;
+      --shadow-soft: 0 18px 45px rgba(148,96,54,0.18);
+      --transition-fast: 0.18s ease-out;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background:
+        radial-gradient(circle at top left, #fde2c5, #fef7ec 55%),
+        radial-gradient(circle at bottom right, #f9e0d3, #fef7ec 75%);
+      color: var(--text);
+      min-height: 100%;
+    }
+    body {
+      display: flex; justify-content: center;
+      padding: 1.5rem;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(80px);
+      opacity: 0.6;
+      z-index: -2;
+      pointer-events: none;
+    }
+    .orb-1 { width: 420px; height: 420px; background: #fed7aa; top: -80px; left: -60px; }
+    .orb-2 { width: 520px; height: 520px; background: #facc15; bottom: -120px; right: -60px; }
+
+    .shell {
+      max-width: 1100px;
+      width: 100%;
+      border-radius: 2rem;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(135deg, rgba(255,250,245,0.98), rgba(255,247,237,0.96));
+      border: 1px solid rgba(148,120,92,0.35);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+    @media (max-width: 768px) {
+      body { padding: 0.75rem; }
+      .shell { border-radius: 1.25rem; }
+    }
+
+    .nav {
+      display: flex; justify-content: space-between;
+      align-items: center;
+      padding: 1.1rem 1.7rem;
+      border-bottom: 1px solid rgba(148,120,92,0.35);
+      background: linear-gradient(120deg, rgba(255,249,242,0.96), rgba(255,239,219,0.96));
+      position: sticky; top: 0; z-index: 10;
+    }
+    .nav-left { display:flex; align-items:center; gap:0.75rem; }
+    .logo-badge {
+      width: 40px; height: 40px;
+      border-radius: 35%;
+      background: radial-gradient(circle at 30% 30%, #fef3c7, #ea580c);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #451a03; font-size: 1.1rem;
+      box-shadow: 0 8px 24px rgba(180,83,9,0.4);
+    }
+    .brand { display:flex; flex-direction:column; }
+    .brand-title {
+      font-size: 1.05rem; letter-spacing: 0.06em;
+      text-transform: uppercase; font-weight: 700;
+    }
+    .brand-sub {
+      font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.15em; color: var(--muted);
+    }
+    .pill {
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: #fffaf3;
+      border: 1px solid rgba(148,120,92,0.7);
+      font-size: 0.7rem;
+      display: inline-flex; align-items:center; gap:0.45rem;
+      color: var(--muted);
+    }
+    .pill-dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: #16a34a;
+      box-shadow: 0 0 10px rgba(22,163,74,0.9);
+    }
+
+    .main {
+      padding: 1.4rem 1.5rem 1.5rem;
+      display:flex; flex-direction:column; gap:1.4rem;
+    }
+
+    .summary-grid {
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:0.75rem;
+    }
+    @media (max-width: 880px) {
+      .summary-grid { grid-template-columns:1fr; }
+    }
+    .summary-card {
+      border-radius: 1.3rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 0.9rem 1rem;
+      box-shadow: 0 10px 26px rgba(148,96,54,0.12);
+      font-size:0.8rem;
+    }
+    .summary-label {
+      font-size:0.7rem; color:var(--muted); text-transform:uppercase;
+      letter-spacing:0.12em; margin-bottom:0.2rem;
+    }
+    .summary-value {
+      font-size:1.05rem; font-weight:700; margin-bottom:0.2rem;
+    }
+    .summary-sub {
+      font-size:0.75rem; color:var(--muted);
+    }
+
+    .card {
+      border-radius: 1.5rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 1rem 1rem 1.1rem;
+      box-shadow: 0 10px 26px rgba(148,96,54,0.12);
+    }
+    .card-header {
+      display:flex; justify-content:space-between;
+      align-items:center; gap:0.75rem;
+      margin-bottom:0.7rem;
+    }
+    .card-title { font-size:0.95rem; font-weight:600; }
+    .card-sub { font-size:0.78rem; color:var(--muted); }
+
+    .filter-row {
+      display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;
+    }
+    .pill-filter {
+      font-size:0.75rem; padding:0.25rem 0.7rem;
+      border-radius:999px;
+      border:1px solid rgba(148,120,92,0.7);
+      background:#fff7ed; color:var(--muted);
+      cursor:pointer;
+      transition:background var(--transition-fast),
+                 color var(--transition-fast),
+                 border-color var(--transition-fast);
+    }
+    .pill-filter.active {
+      background:#fed7aa; border-color:#ea580c; color:#7c2d12;
+    }
+
+    .btn-outline, .btn-danger {
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.78rem;
+      display:inline-flex; align-items:center; gap:0.3rem;
+      cursor:pointer; border:1px solid rgba(148,120,92,0.9);
+      background:#fffaf3; color:var(--muted);
+      transition:background var(--transition-fast),
+                 color var(--transition-fast),
+                 box-shadow var(--transition-fast),
+                 transform var(--transition-fast);
+    }
+    .btn-outline:hover {
+      background:#ffedd5; color:#7c2d12;
+      box-shadow:0 6px 16px rgba(148,64,16,0.25);
+      transform:translateY(-1px);
+    }
+    .btn-danger {
+      border-color: rgba(220,38,38,0.9);
+      color:#b91c1c; background:#fef2f2;
+    }
+    .btn-danger:hover {
+      background:#fee2e2;
+      box-shadow:0 6px 16px rgba(220,38,38,0.3);
+      transform:translateY(-1px);
+    }
+
+    .table-wrapper {
+      margin-top:0.6rem;
+      border-radius:1.2rem;
+      border:1px solid rgba(226,171,124,0.9);
+      background:#fff7ed;
+      overflow:hidden;
+    }
+    table {
+      width:100%; border-collapse: collapse;
+      font-size:0.78rem;
+    }
+    thead { background:#fed7aa; }
+    th, td {
+      padding:0.55rem 0.7rem;
+      border-bottom:1px solid rgba(226,171,124,0.9);
+      text-align:left;
+    }
+    th {
+      font-size:0.7rem; font-weight:600;
+      text-transform:uppercase; letter-spacing:0.08em;
+      color:#7c2d12; background:#ffedd5;
+    }
+    tbody tr:nth-child(even) { background:#fff1e0; }
+    tbody tr:last-child td { border-bottom:none; }
+    .col-small { width:80px; }
+    .col-actions { width:180px; }
+
+    .status-tag {
+      display:inline-flex; align-items:center; gap:0.3rem;
+      font-size:0.72rem; padding:0.15rem 0.55rem;
+      border-radius:999px;
+      border:1px solid rgba(148,120,92,0.9);
+      background:#e5e7eb; color:#374151;
+    }
+    .status-tag.pending {
+      border-color:rgba(234,179,8,0.9);
+      background:#fffbeb; color:#92400e;
+    }
+    .status-tag.verified {
+      border-color:rgba(22,163,74,0.9);
+      background:#dcfce7; color:#166534;
+    }
+    .status-tag.penalized {
+      border-color:rgba(220,38,38,0.9);
+      background:#fee2e2; color:#b91c1c;
+    }
+    .badge {
+      font-size:0.7rem;
+      padding:0.12rem 0.5rem;
+      border-radius:999px;
+      border:1px solid rgba(148,120,92,0.7);
+      background:#fff7ed; color:#92400e;
+      display:inline-block;
+      margin:0.1rem 0.1rem 0 0;
+    }
+
+    .empty-state {
+      padding:1rem; text-align:center;
+      font-size:0.8rem; color:var(--muted);
+      background:#fff7ed;
+    }
+
+    .footer {
+      border-top:1px solid rgba(148,120,92,0.35);
+      padding:0.8rem 1.7rem 1.1rem;
+      display:flex; justify-content:space-between;
+      align-items:center; gap:0.6rem; flex-wrap:wrap;
+      font-size:0.72rem; color:var(--muted);
+      background:rgba(255,248,237,0.98);
+    }
+    .footer-pill {
+      padding:0.25rem 0.75rem;
+      border-radius:999px;
+      border:1px dashed rgba(148,120,92,0.9);
+      background:#fff7ed;
+    }
+
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:#fee2c5; }
+    ::-webkit-scrollbar-thumb { background:rgba(180,83,9,0.8); border-radius:999px; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="shell">
+    <header class="nav">
+      <div class="nav-left">
+        <div class="logo-badge">TC</div>
+        <div class="brand">
+          <div class="brand-title">Track n&#39; Clean</div>
+          <div class="brand-sub">Admin Panel</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        Manual verification · Penalty system
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- SUMMARY -->
+      <section class="summary-grid">
+        <article class="summary-card">
+          <div class="summary-label">Total logs</div>
+          <div class="summary-value" id="sum-total-logs">0</div>
+          <div class="summary-sub" id="sum-total-sub">No activity yet</div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-label">Pending vs verified</div>
+          <div class="summary-value">
+            <span id="sum-pending">0</span> pending ·
+            <span id="sum-verified">0</span> verified
+          </div>
+          <div class="summary-sub" id="sum-status-sub">Review new logs at the collection point.</div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-label">Points & penalties</div>
+          <div class="summary-value">
+            <span id="sum-points">0</span> pts net
+          </div>
+          <div class="summary-sub" id="sum-penalties-sub">0 penalties applied overall.</div>
+        </article>
+      </section>
+
+      <!-- TABLE -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Student logs queue</h2>
+            <p class="card-sub">
+              Students submit on their phones at the bin. Verify here while they are present.
+            </p>
+          </div>
+          <div class="filter-row">
+            <button class="pill-filter active" data-filter="all">All</button>
+            <button class="pill-filter" data-filter="pending">Pending</button>
+            <button class="pill-filter" data-filter="verified">Verified</button>
+            <button class="pill-filter" data-filter="penalized">Penalized</button>
+            <button class="btn-outline" id="btn-refresh">⟳ Refresh</button>
+            <button class="btn-danger" id="btn-reset">♻ Clear all demo data</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper" id="table-wrapper">
+          <!-- table injected by JS -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Use this panel at the collection point to approve or penalize each student while they are present.</span>
+      <span class="footer-pill">Same browser storage key as student page · track-n-clean-logs-v2</span>
+    </footer>
+  </div>
+
+  <script>
+    const LOGS_KEY = "track-n-clean-logs-v2";
+    const PENALTY_POINTS = 20;
+
+    const sumTotalLogsEl = document.getElementById("sum-total-logs");
+    const sumTotalSubEl = document.getElementById("sum-total-sub");
+    const sumPendingEl = document.getElementById("sum-pending");
+    const sumVerifiedEl = document.getElementById("sum-verified");
+    const sumStatusSubEl = document.getElementById("sum-status-sub");
+    const sumPointsEl = document.getElementById("sum-points");
+    const sumPenaltiesSubEl = document.getElementById("sum-penalties-sub");
+
+    const tableWrapper = document.getElementById("table-wrapper");
+    const filterButtons = document.querySelectorAll(".pill-filter");
+    const btnRefresh = document.getElementById("btn-refresh");
+    const btnReset = document.getElementById("btn-reset");
+
+    let logs = loadLogs();
+    let currentFilter = "all";
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(LOGS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    function saveLogs() {
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function getStudentStatsFromLogs(studentId) {
+      const list = logs.filter(l => l.studentId === studentId);
+      let penalties = 0;
+      list.forEach(l => { if (l.status === "penalized") penalties++; });
+      return { penalties };
+    }
+
+    function updateSummary() {
+      const total = logs.length;
+      const pending = logs.filter(l => l.status === "pending").length;
+      const verified = logs.filter(l => l.status === "verified").length;
+      const penalized = logs.filter(l => l.status === "penalized").length;
+
+      let totalVerifiedPoints = 0;
+      let totalPenaltyPoints = 0;
+      logs.forEach(l => {
+        if (l.status === "verified") totalVerifiedPoints += l.totalPoints || 0;
+        if (l.status === "penalized") totalPenaltyPoints += l.penaltyAmount || PENALTY_POINTS;
+      });
+      const net = Math.max(0, totalVerifiedPoints - totalPenaltyPoints);
+
+      sumTotalLogsEl.textContent = total;
+      sumPendingEl.textContent = pending;
+      sumVerifiedEl.textContent = verified;
+      sumPointsEl.textContent = net;
+
+      if (total === 0) {
+        sumTotalSubEl.textContent = "No logs yet. Ask students to log items from the student page.";
+        sumStatusSubEl.textContent = "Nothing pending review.";
+      } else {
+        sumTotalSubEl.textContent = "Logs from all student submissions.";
+        sumStatusSubEl.textContent =
+          pending > 0 ? `${pending} entries awaiting your decision` : "All entries processed.";
+      }
+
+      sumPenaltiesSubEl.textContent =
+        penalized === 0
+          ? "0 penalties applied overall."
+          : `${penalized} penalized logs across all students.`;
+    }
+
+    function formatItems(items) {
+      if (!items) return "-";
+      const labels = {
+        bottle: "Bottle",
+        spoon: "Spoon",
+        straw: "Straw",
+        wrapper: "Wrapper"
+      };
+      const parts = [];
+      for (const key in items) {
+        const qty = items[key];
+        if (!qty) continue;
+        parts.push(`<span class="badge">${labels[key] || key} × ${qty}</span>`);
+      }
+      return parts.length ? parts.join("") : "-";
+    }
+
+    function renderTable() {
+      if (!logs.length) {
+        tableWrapper.innerHTML =
+          `<div class="empty-state">
+            No logs found. As students submit from <strong>index.html</strong>, they will appear here for review.
+           </div>`;
+        return;
+      }
+      const filtered = logs.filter(l => {
+        if (currentFilter === "pending") return l.status === "pending";
+        if (currentFilter === "verified") return l.status === "verified";
+        if (currentFilter === "penalized") return l.status === "penalized";
+        return true;
+      });
+      if (!filtered.length) {
+        tableWrapper.innerHTML =
+          `<div class="empty-state">
+            No logs match this filter. Switch to another status above.
+           </div>`;
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th class="col-small">Time</th>
+              <th>Student ID</th>
+              <th>Location</th>
+              <th>Items</th>
+              <th class="col-small">Points</th>
+              <th>Status</th>
+              <th>Penalties</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      filtered.slice().reverse().forEach(log => {
+        const statusClass = log.status || "pending";
+        let statusLabel = "Pending";
+        if (log.status === "verified") statusLabel = "Verified";
+        if (log.status === "penalized") statusLabel = "Penalized";
+
+        const stStats = getStudentStatsFromLogs(log.studentId);
+        const penaltyCount = stStats.penalties;
+
+        let penaltyCell = penaltyCount === 0
+          ? "—"
+          : `${penaltyCount} strike${penaltyCount > 1 ? "s" : ""}`;
+
+        if (penaltyCount >= 3) {
+          penaltyCell += " (blocked suggestion)";
+        }
+
+        let actions = "";
+        if (log.status === "pending") {
+          actions = `
+            <button class="btn-outline" data-action="approve" data-id="${log.id}">
+              ✅ Approve
+            </button>
+            <button class="btn-danger" data-action="penalize" data-id="${log.id}">
+              ⚠ Penalize
+            </button>
+          `;
+        } else if (log.status === "verified") {
+          actions = `<span style="font-size:0.74rem; color:#16a34a;">Approved</span>`;
+        } else if (log.status === "penalized") {
+          const amt = log.penaltyAmount || PENALTY_POINTS;
+          actions = `<span style="font-size:0.74rem; color:#b91c1c;">Penalty −${amt} pts</span>`;
+        }
+
+        html += `
+          <tr data-id="${log.id}">
+            <td>${log.displayDate || log.dateKey || "-"}</td>
+            <td>${log.time || "-"}</td>
+            <td>${log.studentId || "-"}</td>
+            <td>${log.location || "-"}</td>
+            <td>${formatItems(log.items)}</td>
+            <td>${log.totalPoints || 0} pts</td>
+            <td><span class="status-tag ${statusClass}">● ${statusLabel}</span></td>
+            <td>${penaltyCell}</td>
+            <td>${actions}</td>
+          </tr>
+        `;
+      });
+
+      html += "</tbody></table>";
+      tableWrapper.innerHTML = html;
+
+      tableWrapper.querySelectorAll("[data-action='approve']").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          approveLog(id);
+        });
+      });
+      tableWrapper.querySelectorAll("[data-action='penalize']").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          penalizeLog(id);
+        });
+      });
+    }
+
+    function approveLog(id) {
+      logs = logs.map(l => {
+        if (l.id === id) {
+          return { ...l, status: "verified", penaltyAmount: undefined };
+        }
+        return l;
+      });
+      saveLogs();
+      updateSummary();
+      renderTable();
+    }
+
+    function penalizeLog(id) {
+      const sure = confirm("Apply a penalty for this log? This suggests the student logged incorrectly.");
+      if (!sure) return;
+      logs = logs.map(l => {
+        if (l.id === id) {
+          return { ...l, status: "penalized", penaltyAmount: l.penaltyAmount || PENALTY_POINTS };
+        }
+        return l;
+      });
+      saveLogs();
+      updateSummary();
+      renderTable();
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderTable();
+      });
+    });
+
+    btnRefresh.addEventListener("click", () => {
+      logs = loadLogs();
+      updateSummary();
+      renderTable();
+    });
+
+    btnReset.addEventListener("click", () => {
+      const sure = confirm("This will clear ALL logs and penalties in this demo on this browser. Continue?");
+      if (!sure) return;
+      localStorage.removeItem(LOGS_KEY);
+      logs = [];
+      updateSummary();
+      renderTable();
+    });
+
+    // INITIAL
+    updateSummary();
+    renderTable();
+  </script>
+</body>
+</html>
